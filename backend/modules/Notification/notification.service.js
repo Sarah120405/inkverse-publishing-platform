@@ -22,53 +22,20 @@ const savePushSubscription = async (userId, subscription) => {
   });
 };
 
-const isRetryableError = (error) => {
-  const retryableStatuses = [408, 429, 500, 502, 503, 504];
-
-  // Network errors without an HTTP response status
-  if (!error.statusCode) {
-    return true;
-  }
-
-  return retryableStatuses.includes(error.statusCode);
-};
-
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const sendWithRetry = async (subscription, payload) => {
-  const MAX_ATTEMPTS = 3;
+  try {
+    await webpush.sendNotification(subscription, JSON.stringify(payload), {
+      TTL: 60,
+      urgency: "high",
+    });
 
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    try {
-      await webpush.sendNotification(subscription, JSON.stringify(payload), {
-        TTL: 60,
-        urgency: "high",
-      });
-
-      return {
-        success: true,
-        attempts: attempt,
-      };
-    } catch (error) {
-      // Permanent subscription failure
-      if ([404, 410].includes(error.statusCode)) {
-        throw error;
-      }
-
-      if (!isRetryableError(error)) {
-        throw error;
-      }
-      // Stop after maximum attempts
-      if (attempt === MAX_ATTEMPTS) {
-        throw error;
-      }
-
-      const baseDelay = Math.min(1000 * 2 ** (attempt - 1), 30000);
-      const waitTime = Math.random() * baseDelay;
-      console.log(`Retrying notification in ${waitTime / 1000} seconds.`);
-
-      await delay(waitTime);
-    }
+    return {
+      success: true,
+    };
+  } catch (error) {
+    throw error;
   }
 };
 
@@ -126,4 +93,43 @@ const sendPushNotification = async (userId, payload) => {
   };
 };
 
-export { savePushSubscription, sendPushNotification };
+const enqueuePushNotification = async ({ eventId, userId, type, payload }) => {
+  const subscriptions = await prisma.pushSubscription.findMany({
+    where: { userId: userId },
+    select: { id: true },
+  });
+  if (!subscriptions.length) {
+    return {
+      totalSubscriptions: 0,
+      queued: 0,
+    };
+  }
+
+  const deliveries = subscriptions.map((subscription) => ({
+    deliveryKey: `${eventId}:${type}:${userId}:push:${subscription.id}`,
+    eventId,
+    type,
+    channel: "push",
+    userId,
+    subscriptionId: subscription.id,
+    payload,
+    maxAttempts: 3,
+  }));
+
+  const result = await prisma.notificationDelivery.createMany({
+    data: deliveries,
+    skipDuplicates: true,
+  });
+
+  return {
+    totalSubscriptions: subscriptions.length,
+    queued: result.count,
+  };
+};
+
+export {
+  savePushSubscription,
+  sendPushNotification,
+  enqueuePushNotification,
+  sendWithRetry,
+};

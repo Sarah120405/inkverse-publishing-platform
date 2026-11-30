@@ -8,31 +8,32 @@ datasource db {
 }
 
 model User {
-  id               String          @id @default(cuid())
-  name             String
-  email            String          @unique
-  password         String
-  role             Role
-  isActive         Boolean         @default(true)
-  isEmailVerified  Boolean         @default(false)
-  twoFactorSecret  String?
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
-  twoFactorEnabled Boolean         @default(false)
-  books            Book[]
-  cart             Cart[]
-  payoutRequest    PayoutRequest[]
-  AuthorOrders     PrintingOrder[] @relation("AuthorOrders")
-  VendorOrders     PrintingOrder[] @relation("VendorOrders")
-  purchaseOrders   PurchaseOrder[]
-  tokens           Token[]
-  transactions     Transaction[]
-  vendor           VendorProfile?
-  wallet           Wallet?
-  reviews          Review[]
-  readingProgress  ReadingProgress[]
-  auditLog         AuditLog[]
-  pushSubscription PushSubscription[]
+  id                        String          @id @default(cuid())
+  name                      String
+  email                     String          @unique
+  password                  String
+  role                      Role
+  isActive                  Boolean         @default(true)
+  isEmailVerified           Boolean         @default(false)
+  twoFactorSecret           String?
+  createdAt                 DateTime        @default(now())
+  updatedAt                 DateTime        @updatedAt
+  twoFactorEnabled          Boolean         @default(false)
+  books                     Book[]
+  cart                      Cart[]
+  payoutRequest             PayoutRequest[]
+  AuthorOrders              PrintingOrder[] @relation("AuthorOrders")
+  VendorOrders              PrintingOrder[] @relation("VendorOrders")
+  purchaseOrders            PurchaseOrder[]
+  tokens                    Token[]
+  transactions              Transaction[]
+  vendor                    VendorProfile?
+  wallet                    Wallet?
+  reviews                   Review[]
+  readingProgress           ReadingProgress[]
+  auditLog                  AuditLog[]
+  pushSubscription          PushSubscription[]
+  notificationDeliveries    NotificationDelivery[]
 
   stripeCustomerId String?           @unique
 }
@@ -254,20 +255,50 @@ model AuditLog {
 
 
 model PushSubscription {
-  id                  String   @id @default(cuid())
-  userId              String
-  endpoint            String   @unique
-  p256dh              String
-  auth                String
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  id                     String   @id @default(cuid())
+  userId                 String
+  endpoint               String   @unique
+  p256dh                 String
+  auth                   String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  notificationDeliveries NotificationDelivery[]
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
+model NotificationDelivery {
+  id             String              @id @default(cuid())
+  deliveryKey    String              @unique
+  eventId        String                              // the event that caused it
+  type           String                              // "order.receipt", "sale.alert"
+  channel        String              @default("push")
+  userId         String
+  subscriptionId String?
+  payload        Json
+  status         NotificationDeliveryStatus     @default(Pending)
+  attempts       Int                @default(0)
+  maxAttempts    Int                @default(5)
+  nextAttemptAt  DateTime           @default(now())
+  lockedAt       DateTime?
+  lastError      String?
+  sentAt         DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
 
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription   PushSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  @@unique([eventId, type, userId, channel, subscriptionId])
+  @@index([status, nextAttemptAt])
+}
 
+enum NotificationDeliveryStatus {
+  Pending
+  Sending
+  Sent
+  Dead
+}
 enum ReadingStatus{
   NotStarted
   InProgress

@@ -1,3 +1,60 @@
+import prisma from "../../../../config/db.config.js";
+import { processNextNotification } from "../../../Notification/notification.worker.js";
+
+const createFailedDeliveryTest = async () => {
+  try {
+    // 1. Get an existing subscription to reuse its valid keys.
+    const existingSubscription = await prisma.pushSubscription.findFirst();
+
+    if (!existingSubscription) {
+      throw new Error("No existing push subscription found.");
+    }
+
+    // 2. Create a temporary subscription with an invalid domain.
+    const testSubscription = await prisma.pushSubscription.create({
+      data: {
+        userId: existingSubscription.userId,
+        endpoint: `https://test-${Date.now()}.invalid/push`,
+        p256dh: existingSubscription.p256dh,
+        auth: existingSubscription.auth,
+      },
+    });
+
+    // 3. Create a notification delivery for this subscription.
+    const delivery = await prisma.notificationDelivery.create({
+      data: {
+        deliveryKey: `test-failure-${Date.now()}`,
+        eventId: `test-event-${Date.now()}`,
+        type: "test.failure",
+        channel: "push",
+        userId: testSubscription.userId,
+        subscriptionId: testSubscription.id,
+        payload: {
+          title: "Failure Test",
+          body: "Testing durable notification retries",
+        },
+        maxAttempts: 3,
+        nextAttemptAt: new Date(),
+      },
+    });
+
+    console.log("Temporary subscription:", testSubscription.id);
+    console.log("Test delivery created:", delivery.id);
+    console.log("Initial status:", delivery.status);
+    console.log("Maximum attempts:", delivery.maxAttempts);
+  } catch (error) {
+    console.error("Test setup failed:", error);
+  } finally {
+    await prisma.$disconnect();
+  }
+};
+
+createFailedDeliveryTest();
+
+/* const result = await processNextNotification();
+
+console.log("Worker result:", result); */
+
 /* import {
   getReconcilicationCandidates,
   retrieveCandidatePaymentIntents,
@@ -124,11 +181,11 @@ runTest();
 
  */
 
-import prisma from "../../../../config/db.config.js";
+/* import prisma from "../../../../config/db.config.js";
 import stripe from "../../../../config/stripe.config.js";
 import { getOrCreateStripeCustomer } from "../stripeCustomer.service.js";
 
-const userId = "cmwovn2430001upck1bbdhj6v";
+const userId = "cmwovn2430001upck1bbdhj6v"; */
 
 /* const test = async () => {
   try {
@@ -167,7 +224,7 @@ const userId = "cmwovn2430001upck1bbdhj6v";
 };
 
 test(); */
-const testConcurrentCreation = async () => {
+/* const testConcurrentCreation = async () => {
   try {
     const results = await Promise.allSettled([
       getOrCreateStripeCustomer(userId),
@@ -216,4 +273,4 @@ const testConcurrentCreation = async () => {
   }
 };
 
-testConcurrentCreation();
+testConcurrentCreation(); */

@@ -3,12 +3,9 @@ import index_api from "./index_api.js";
 import dotenv from "dotenv";
 import cors from "cors";
 import { stripeWebhookController } from "./modules/Order/order.controller.js";
-import {
-  getReconcilicationCandidates,
-  processReconciliationResults,
-  retrieveCandidatePaymentIntents,
-} from "./modules/Order/Payment/reconciliation/reconciliation.service.js";
+import { processReconciliationResults } from "./modules/Order/Payment/reconciliation/reconciliation.service.js";
 import "./events/consumer/order.consumer.js";
+import startNotificationWorker from "./jobs/notificationWorker.job.js";
 dotenv.config();
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error("STRIPE_SECRET_KEY is missing");
@@ -28,6 +25,7 @@ app.use("/api", index_api);
 
 app.listen(3000, () => {
   console.log("Server is running on port 3000");
+  startNotificationWorker();
 });
 
 /* const candidates = await getReconcilicationCandidates();
