@@ -5,12 +5,14 @@ import cors from "cors";
 import { stripeWebhookController } from "./modules/Order/order.controller.js";
 import { processReconciliationResults } from "./modules/Order/Payment/reconciliation/reconciliation.service.js";
 import "./events/consumer/order.consumer.js";
+import { connectRabbitMQ } from "./config/rabbitmq.config.js";
 import startNotificationWorker from "./jobs/notificationWorker.job.js";
 dotenv.config();
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error("STRIPE_SECRET_KEY is missing");
 }
 
+await connectRabbitMQ();
 console.log("Stripe configuration loaded");
 const app = express();
 app.use(cors());

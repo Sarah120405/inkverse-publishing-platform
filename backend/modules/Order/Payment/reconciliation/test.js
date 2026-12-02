@@ -1,7 +1,43 @@
 import prisma from "../../../../config/db.config.js";
 import { processNextNotification } from "../../../Notification/notification.worker.js";
 
-const createFailedDeliveryTest = async () => {
+import { publishMessage } from "../../../../messaging/rabbitmq.publisher.js";
+import { connectRabbitMQ } from "../../../../config/rabbitmq.config.js";
+const testPublisher = async () => {
+  try {
+    const { channel } = await connectRabbitMQ();
+
+    // STEP 1: Declare exchange first
+    await channel.assertExchange("inkverse.events", "topic", { durable: true });
+
+    // STEP 2: Create queue
+    await channel.assertQueue("inkverse.test.queue", {
+      durable: true,
+    });
+
+    // STEP 3: Bind queue
+    await channel.bindQueue(
+      "inkverse.test.queue",
+      "inkverse.events",
+      "order.completed",
+    );
+
+    // STEP 4: Publish message
+    await publishMessage(channel, "order.completed", {
+      event: "order.completed",
+      orderId: "test-order-123",
+      userId: "test-user-456",
+      message: "Testing RabbitMQ message publishing",
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error("Test failed:", error);
+  }
+};
+
+testPublisher();
+
+/* const createFailedDeliveryTest = async () => {
   try {
     // 1. Get an existing subscription to reuse its valid keys.
     const existingSubscription = await prisma.pushSubscription.findFirst();
@@ -49,7 +85,7 @@ const createFailedDeliveryTest = async () => {
   }
 };
 
-createFailedDeliveryTest();
+createFailedDeliveryTest(); */
 
 /* const result = await processNextNotification();
 
