@@ -7,12 +7,16 @@ import { processReconciliationResults } from "./modules/Order/Payment/reconcilia
 import "./events/consumer/order.consumer.js";
 import { connectRabbitMQ } from "./config/rabbitmq.config.js";
 import startNotificationWorker from "./jobs/notificationWorker.job.js";
+import { consumeMessages } from "./messaging/rabbitmq.consumer.js";
 dotenv.config();
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error("STRIPE_SECRET_KEY is missing");
 }
 
-await connectRabbitMQ();
+const { channel } = await connectRabbitMQ();
+
+await consumeMessages(channel, "inkverse.test.queue");
+
 console.log("Stripe configuration loaded");
 const app = express();
 app.use(cors());

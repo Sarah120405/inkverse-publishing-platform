@@ -1,4 +1,48 @@
-import prisma from "../../../../config/db.config.js";
+import "dotenv/config";
+import { connectRabbitMQ } from "../../../../config/rabbitmq.config.js";
+const setupDeadLetterQueue = async () => {
+  const { channel } = await connectRabbitMQ();
+
+  // Create Dead Letter Exchange
+  await channel.assertExchange("inkverse.dlx", "direct", { durable: true });
+
+  // Create Dead Letter Queue
+  await channel.assertQueue("inkverse.test.dlq", { durable: true });
+
+  // Bind DLQ to DLX
+  await channel.bindQueue("inkverse.test.dlq", "inkverse.dlx", "failed");
+
+  // Create main queue with DLX configuration
+  await channel.assertQueue("inkverse.test.dlx.queue", {
+    durable: true,
+    arguments: {
+      "x-dead-letter-exchange": "inkverse.dlx",
+      "x-dead-letter-routing-key": "failed",
+    },
+  });
+
+  console.log("DLX and DLQ configured successfully");
+
+  // Publish a test message to the main queue
+  channel.sendToQueue(
+    "inkverse.test.dlx.queue",
+    Buffer.from(
+      JSON.stringify({
+        event: "order.completed",
+        orderId: "test-order-123",
+        message: "Testing dead letter routing",
+      }),
+    ),
+    {
+      persistent: true,
+      contentType: "application/json",
+    },
+  );
+
+  console.log("Test message published");
+};
+setupDeadLetterQueue();
+/* import prisma from "../../../../config/db.config.js";
 import { processNextNotification } from "../../../Notification/notification.worker.js";
 
 import { publishMessage } from "../../../../messaging/rabbitmq.publisher.js";
@@ -36,7 +80,7 @@ const testPublisher = async () => {
 };
 
 testPublisher();
-
+ */
 /* const createFailedDeliveryTest = async () => {
   try {
     // 1. Get an existing subscription to reuse its valid keys.

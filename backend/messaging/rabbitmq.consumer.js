@@ -5,6 +5,7 @@ export const consumeMessages = async (channel, queueName) => {
       durable: true,
     });
 
+    await channel.prefetch(1);
     console.log(`Waiting for messages in ${queueName}...`);
 
     // Start consuming messages
@@ -19,6 +20,11 @@ export const consumeMessages = async (channel, queueName) => {
 
             // Simulate successful message processing
             console.log("Message processed successfully");
+
+            // Simulate 5-second processing delay
+            await new Promise((resolve) => setTimeout(resolve, 5000));
+
+            console.log("Message processing completed");
 
             // Acknowledge only after successful processing
             channel.ack(message);
