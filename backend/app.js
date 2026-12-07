@@ -8,6 +8,7 @@ import "./events/consumer/order.consumer.js";
 import { connectRabbitMQ } from "./config/rabbitmq.config.js";
 import startNotificationWorker from "./jobs/notificationWorker.job.js";
 import { consumeMessages } from "./messaging/rabbitmq.consumer.js";
+import { drainOutbox } from "./events/outbox/outbox.dispatcher.js";
 dotenv.config();
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error("STRIPE_SECRET_KEY is missing");
@@ -31,6 +32,9 @@ app.use("/api", index_api);
 
 app.listen(3000, () => {
   console.log("Server is running on port 3000");
+  drainOutbox().catch((err) => {
+    console.error("Startup Outbox recovery failed:", err);
+  });
   startNotificationWorker();
 });
 

@@ -293,6 +293,37 @@ model NotificationDelivery {
   @@index([status, nextAttemptAt])
 }
 
+model OutboxEvent {
+  id                String          @id @default(cuid())
+  eventKey          String          @unique  
+
+  event             String
+  aggregateType     String  
+  aggregateId       String  
+  payload           Json
+
+  status            OutboxStatus    @default(PENDING)
+
+  attempts          Int             @default(0)
+  maxAttempts       Int             @default(10)
+  nextAttemptAt     DateTime        @default(now())
+  lockedAt          DateTime?
+  lastError         String?
+
+  createdAt         DateTime        @default(now())
+  processedAt       DateTime?
+
+  @@index([status, nextAttemptAt, createdAt])
+  @@index([aggregateType, aggregateId])
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
 enum NotificationDeliveryStatus {
   Pending
   Sending

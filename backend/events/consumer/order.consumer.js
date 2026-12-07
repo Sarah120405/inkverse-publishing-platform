@@ -41,3 +41,25 @@ eventEmitter.on("order.completed", async (event) => {
     console.error("Notification enqueue failed:", error);
   }
 });
+
+/* ---------- consumers ----------
+   A handler MUST throw when it fails. The outbox only retries what throws,
+   so never wrap a handler body in a try/catch that swallows the error. */
+
+export const handleOrderCompleted = async (event) => {
+  const count = event.data.purchaseOrderIds.length;
+
+  await enqueuePushNotification({
+    eventId: event.eventId, // the outbox row id: stable across retries, so deliveryKey dedupes
+    userId: event.data.userId,
+    type: "order.receipt",
+    payload: {
+      title: "Purchase successful",
+      body:
+        count === 1
+          ? "Your book is ready to read."
+          : `Your ${count} books are ready to read.`,
+      url: "http://localhost:5173/dashboard/reader", // relative; the service worker resolves it against its own origin
+    },
+  });
+};

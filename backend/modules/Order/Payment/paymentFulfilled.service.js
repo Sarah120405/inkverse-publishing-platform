@@ -163,8 +163,22 @@ const fulfillSuccessfulPayment = async (paymentIntent) => {
       },
     });
 
+    const outbox = await tx.outboxEvent.create({
+      data: {
+        eventKey: `order.completed:${payment.transactionId}`,
+        event: "order.completed",
+        aggregateType: "Transaction",
+        aggregateId: payment.transactionId,
+        payload: {
+          transactionId: payment.transactionId,
+          userId,
+          purchaseOrderIds: orders.map((order) => order.id),
+        },
+      },
+    });
     return {
       alreadyProcessed: false,
+      outboxEventId: outbox.id,
       transactionId: payment.transactionId,
       userId,
       currency: "INR",

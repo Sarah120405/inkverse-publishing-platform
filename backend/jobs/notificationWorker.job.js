@@ -1,7 +1,7 @@
 import recoverStaleNotifications, {
   processNextNotification,
 } from "../modules/Notification/notification.worker.js";
-
+import { drainOutbox } from "../events/outbox/outbox.dispatcher.js";
 const POLL_INTERVAL = 5000;
 
 let isRunning = false;
@@ -46,6 +46,22 @@ export const runRecovery = async () => {
   }
 };
 
+let isDrainingOutbox = false;
+
+const runOutboxWorker = async () => {
+  if (isDrainingOutbox) return;
+
+  isDrainingOutbox = true;
+
+  try {
+    await drainOutbox();
+  } catch (error) {
+    console.error("Outbox worker error:", error);
+  } finally {
+    isDrainingOutbox = false;
+  }
+};
+
 const startNotificationWorker = () => {
   console.log("Notification worker started");
 
@@ -54,6 +70,9 @@ const startNotificationWorker = () => {
 
   setInterval(runRecovery, RECOVERY_INTERVAL);
   runRecovery();
+
+  setInterval(runOutboxWorker, POLL_INTERVAL);
+  runOutboxWorker();
 };
 
 export default startNotificationWorker;
