@@ -1,3 +1,4 @@
+import { runOutboxCleanup } from "../events/outbox/outbox.cleanup.js";
 import recoverStaleNotifications, {
   processNextNotification,
 } from "../modules/Notification/notification.worker.js";
@@ -62,6 +63,7 @@ const runOutboxWorker = async () => {
   }
 };
 
+const CLEANUP_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
 const startNotificationWorker = () => {
   console.log("Notification worker started");
 
@@ -73,6 +75,9 @@ const startNotificationWorker = () => {
 
   setInterval(runOutboxWorker, POLL_INTERVAL);
   runOutboxWorker();
+
+  setInterval(runOutboxCleanup, CLEANUP_INTERVAL);
+  runOutboxCleanup();
 };
 
 export default startNotificationWorker;

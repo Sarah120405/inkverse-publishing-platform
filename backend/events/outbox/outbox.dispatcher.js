@@ -112,3 +112,21 @@ export const drainOutbox = async () => {
   }
   return { found: rows.length };
 };
+
+export const manualOutboxRecovery = async (id) => {
+  const result = await prisma.outboxEvent.updateMany({
+    where: {
+      id,
+      status: "FAILED",
+    },
+    data: {
+      status: "PENDING",
+      attempts: 0,
+      nextAttemptAt: new Date(),
+      lockedAt: null,
+      lastError: null,
+    },
+  });
+
+  return { recovered: result.count === 1 };
+};
