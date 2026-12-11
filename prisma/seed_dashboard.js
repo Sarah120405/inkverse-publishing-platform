@@ -695,7 +695,12 @@ async function main() {
         paymentMethod: "Wallet Transfer",
         userId: author.id,
         printingOrderId: printOrder.id,
-        paymentStatus: printStatus === "Rejected" ? "Rejected" : "Paid",
+        paymentStatus:
+          printStatus === "Accepted"
+            ? "Paid"
+            : printStatus === "Rejected"
+              ? "Rejected"
+              : "Pending",
         createdAt: orderedAt,
       },
     });
@@ -747,7 +752,7 @@ async function main() {
   // Printing Order 3 (Author 2 -> Vendor 1, Book 6, Printing)
   await recordPrintingOrder(author2, v1, book6, 120, "Printing", "Accepted", 5);
   // Printing Order 4 (Author 3 -> Vendor 3, Book 9, Pending)
-  await recordPrintingOrder(author3, v3, book9, 80, "Pending", "Pending", 2);
+  await recordPrintingOrder(author3, v3, book9, 50, "Pending", "Pending", 2);
   // Printing Order 5 (Author 4 -> Vendor 2, Book 14, Rejected Request)
   await recordPrintingOrder(author4, v2, book14, 200, "Pending", "Rejected", 6);
   // Printing Order 6 (Author 4 -> Vendor 3, Book 16, Delivered)

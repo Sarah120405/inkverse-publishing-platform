@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import prisma from "../../../config/db.config.js";
 import { createAuditLog } from "../../../utils/auditLog.js";
-import creditWallets from "./walletCredit.service.js";
+import applyWalletEntries from "./walletCredit.service.js";
 
 const fulfillSuccessfulPayment = async (paymentIntent) => {
   // 1. Verify successful payment and metadata.
@@ -146,10 +146,65 @@ const fulfillSuccessfulPayment = async (paymentIntent) => {
       });
     }
 
-    // Credit author and admin wallets.
-    const walletResult = await creditWallets(tx, {
-      orders,
-      userId,
+    // Credit author and admin wallets with author earnings and admin commission.
+    const commissionSetting = await tx.setting.findUnique({
+      where: { key: "commission_rate" },
+    });
+
+    const commissionRate = new Prisma.Decimal(
+      commissionSetting?.value ?? "0.1",
+    );
+
+    if (commissionRate.lessThan(0) || commissionRate.greaterThan(1)) {
+      throw new Error("Invalid commission rate");
+    }
+
+    const admin = await tx.user.findFirst({
+      where: { role: "Admin" },
+      select: { id: true },
+    });
+
+    if (!admin) {
+      throw new Error("Admin account not found");
+    }
+
+    const authorEarnings = new Map();
+    let totalCommission = new Prisma.Decimal(0);
+
+    for (const order of orders) {
+      const authorId = order.orderBook.authorId;
+
+      const commission = order.totalPrice.mul(commissionRate);
+      const authorAmount = order.totalPrice.minus(commission);
+
+      totalCommission = totalCommission.plus(commission);
+
+      const existingAmount =
+        authorEarnings.get(authorId) ?? new Prisma.Decimal(0);
+
+      authorEarnings.set(authorId, existingAmount.plus(authorAmount));
+    }
+
+    const entries = [];
+
+    for (const [authorId, amount] of authorEarnings) {
+      entries.push({
+        userId: authorId,
+        amount,
+        type: "CREDIT",
+        action: "AUTHOR_WALLET_CREDITED",
+      });
+    }
+
+    entries.push({
+      userId: admin.id,
+      amount: totalCommission,
+      type: "CREDIT",
+      action: "ADMIN_COMMISSION_CREDITED",
+    });
+
+    await applyWalletEntries(tx, {
+      entries,
       payment,
     });
 
@@ -187,9 +242,9 @@ const fulfillSuccessfulPayment = async (paymentIntent) => {
         paymentStatus: "Paid",
       })),
       totalAmount: expectedAmount.toString(),
-      totalCommission: walletResult.totalCommission.toString(),
+      totalCommission: totalCommission.toString(),
       authorEarnings: Object.fromEntries(
-        [...walletResult.authorEarnings].map(([authorId, amount]) => [
+        [...authorEarnings].map(([authorId, amount]) => [
           authorId,
           amount.toString(),
         ]),

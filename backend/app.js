@@ -38,31 +38,6 @@ app.listen(3000, () => {
   startNotificationWorker();
 });
 
-/* const candidates = await getReconcilicationCandidates();
-
-console.log(
-  candidates.map((transaction) => ({
-    transactionId: transaction.transactionId,
-    amount: transaction.amount.toString(),
-    paymentIntentId: transaction.stripePaymentIntentId,
-    createdAt: transaction.createdAt,
-    orders: transaction.checkoutOrders.length,
-  })),
-);
-
-const results = await retrieveCandidatePaymentIntents();
-
-console.log(
-  results.map(({ transaction, paymentIntent, retrievalError }) => ({
-    transactionId: transaction.transactionId,
-    paymentIntentId: transaction.stripePaymentIntentId,
-    stripeStatus: paymentIntent?.status ?? null,
-    stripeAmount: paymentIntent?.amount ?? null,
-    stripeCurrency: paymentIntent?.currency ?? null,
-    error: retrievalError?.message ?? null,
-  })),
-); */
-
 const reconciliationResults = await processReconciliationResults();
 
 console.log("Reconciliation Results", reconciliationResults);

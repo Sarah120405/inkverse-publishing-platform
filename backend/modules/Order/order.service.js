@@ -1,16 +1,14 @@
-/* import { Prisma } from "@prisma/client"; */
 import prisma from "../../config/db.config.js";
 import response from "../../utils/response.js";
-/* import { createAuditLog } from "../../utils/auditLog.js";
-import stripe from "../../config/stripe.config.js";
-import { randomUUID } from "crypto"; */
 import createOnlineOrder from "./Services/createOnlineOrder.service.js";
+import createOfflineOrder from "./Services/createOfflineOrder.service.js";
 
 const createOrder = async (
   books,
   userId,
   savePaymentMethod = false,
   paymentMethodId = null,
+  offlineDetails = null,
 ) => {
   try {
     if (!Array.isArray(books) || books.length === 0) {
@@ -68,7 +66,16 @@ const createOrder = async (
         return response(400, false, `${book.title} is unavailable`, null, null);
       }
 
-      if (book.publishType !== "ONLINE" || book.price === null) {
+      if (!["ONLINE", "OFFLINE"].includes(book.publishType)) {
+        return response(
+          400,
+          false,
+          `${book.title} has an invalid publishing type`,
+          null,
+          null,
+        );
+      }
+      if (book.publishType === "ONLINE" && book.price === null) {
         return response(
           400,
           false,
@@ -79,28 +86,30 @@ const createOrder = async (
       }
     }
 
-    // 6. Check whether any book was already purchased
-    const alreadyOrdered = await prisma.purchaseOrder.findFirst({
-      where: {
-        userId,
-        paymentStatus: "Paid",
-        bookId: { in: bookIds },
-      },
-      include: {
-        orderBook: {
-          select: { title: true },
+    if (bookMap.get(bookIds[0]).publishType === "ONLINE") {
+      // 6. Check whether any book was already purchased
+      const alreadyOrdered = await prisma.purchaseOrder.findFirst({
+        where: {
+          userId,
+          paymentStatus: "Paid",
+          bookId: { in: bookIds },
         },
-      },
-    });
+        include: {
+          orderBook: {
+            select: { title: true },
+          },
+        },
+      });
 
-    if (alreadyOrdered) {
-      return response(
-        400,
-        false,
-        `${alreadyOrdered.orderBook.title} already purchased`,
-        null,
-        null,
-      );
+      if (alreadyOrdered) {
+        return response(
+          400,
+          false,
+          `${alreadyOrdered.orderBook.title} already purchased`,
+          null,
+          null,
+        );
+      }
     }
 
     // 7. Prepare items for Stripe checkout
@@ -108,6 +117,36 @@ const createOrder = async (
       book: bookMap.get(item.bookId),
       quantity: item.quantity ?? 1,
     }));
+
+    const orderTypes = new Set(orderItems.map((item) => item.book.publishType));
+
+    if (orderTypes.size > 1) {
+      return response(
+        400,
+        false,
+        "Online and offline books must be ordered separately",
+        null,
+        null,
+      );
+    }
+    const orderType = orderItems[0].book.publishType;
+
+    if (orderType === "OFFLINE") {
+      if (orderItems.length !== 1) {
+        return response(
+          400,
+          false,
+          "Only one offline book can be ordered at a time",
+          null,
+          null,
+        );
+      }
+
+      return await createOfflineOrder(orderItems[0].book, userId, {
+        ...offlineDetails,
+        copies: orderItems[0].quantity,
+      });
+    }
 
     return await createOnlineOrder(
       orderItems,

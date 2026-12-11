@@ -11,13 +11,17 @@ const createOrderController = async (req, res) => {
   if (error) {
     return res.status(400).json({ error: error.details[0].message });
   }
-  console.log("SAVE PAYMENT", value.savePaymentMethod);
 
   const order = await createOrder(
     req.body.books,
     req.user.id,
     value.savePaymentMethod,
-    value.paymentMethodId,
+    value.paymentMethodId ?? null,
+    {
+      vendorId: value.vendorId,
+      advanceAmount: value.advanceAmount,
+      shippingAddress: value.shippingAddress,
+    },
   );
   return res.status(order.status).json(order);
 };
