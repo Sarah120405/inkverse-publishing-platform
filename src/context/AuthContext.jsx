@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { deleteAuthToken, saveAuthToken } from "../utils/indexedDB";
 
 const AuthContext = createContext();
 
@@ -11,41 +12,64 @@ function AuthProvider({ children }) {
   const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const user = JSON.parse(localStorage.getItem("user"));
-      const token = localStorage.getItem("token");
+    const restoreAuth = async () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        const token = localStorage.getItem("token");
 
-      if (user && token) {
-        setauthData({ user, token });
+        if (user && token) {
+          setauthData({ user, token });
+
+          await saveAuthToken(token, user.id);
+        } else {
+          await deleteAuthToken();
+        }
+      } catch (error) {
+        console.error("Authentication restoration failed:", error);
+
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+
+        try {
+          await deleteAuthToken();
+        } catch (storageError) {
+          console.error(
+            "Failed to clear stored authentication: ",
+            storageError,
+          );
+        }
+      } finally {
+        setAuthLoading(false);
       }
-    } catch (error) {
-      console.error("Authentication restoration failed:", error);
+    };
 
-      localStorage.removeItem("user");
-      localStorage.removeItem("token");
-    } finally {
-      setAuthLoading(false);
-    }
+    restoreAuth();
   }, []);
-  function handleLogin(user, token) {
+  async function handleLogin(user, token) {
     setauthData({ user, token });
     localStorage.setItem("user", JSON.stringify(user));
     localStorage.setItem("token", token);
-  }
 
-  function verifyOTP(user, token) {
-    setauthData({ user, token });
-    localStorage.setItem("user", JSON.stringify(user));
-    localStorage.setItem("token", token);
+    try {
+      await saveAuthToken(token, user.id);
+    } catch (error) {
+      console.error("Failed to store authentication token: ", error);
+    }
   }
-  function handleLogout() {
+  async function handleLogout() {
     setauthData({ user: null, token: null });
     localStorage.removeItem("user");
     localStorage.removeItem("token");
+
+    try {
+      await deleteAuthToken();
+    } catch (error) {
+      console.error("Failed to remove authentication token:", error);
+    }
   }
   return (
     <AuthContext.Provider
-      value={{ authData, handleLogin, verifyOTP, handleLogout, authLoading }}
+      value={{ authData, handleLogin, handleLogout, authLoading }}
     >
       {children}
     </AuthContext.Provider>

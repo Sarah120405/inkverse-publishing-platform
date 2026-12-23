@@ -352,28 +352,85 @@ const readingProgress = async (userId, bookId, progressData) => {
       );
     }
 
-    if (!book.pages || book.pages < 1) {
-      return response(400, false, "This book has no page count", null, null);
-    }
-
-    const { currentPage } = progressData;
-
-    if (currentPage > book.pages) {
+    const { currentChapterId, scrollPosition } = progressData;
+    if (typeof currentChapterId !== "string" || !currentChapterId.trim()) {
       return response(
         400,
         false,
-        "Current page exceeds book pages",
+        "A valid current chapter ID is required",
         null,
         null,
       );
     }
-    const progressPercentage = Math.floor((currentPage / book.pages) * 100);
-    const readingStatus =
-      progressPercentage === 100
-        ? "Completed"
-        : progressPercentage === 0
-          ? "NotStarted"
-          : "InProgress";
+
+    if (
+      typeof scrollPosition !== "number" ||
+      !Number.isFinite(scrollPosition) ||
+      scrollPosition < 0
+    ) {
+      return response(
+        400,
+        false,
+        "Scroll position must be a valid non-negative number",
+        null,
+        null,
+      );
+    }
+
+    let chapters;
+
+    try {
+      chapters = JSON.parse(book.content);
+    } catch (error) {
+      return response(
+        500,
+        false,
+        "Book content has an invalid format",
+        null,
+        null,
+      );
+    }
+
+    if (!Array.isArray(chapters)) {
+      return response(
+        500,
+        false,
+        "Book content has an invalid format",
+        null,
+        null,
+      );
+    }
+
+    const chapterExists = chapters.some(
+      (chapter) => chapter.id === currentChapterId,
+    );
+
+    if (!chapterExists) {
+      return response(
+        400,
+        false,
+        "The specified chapter does not exist in this book",
+        null,
+        null,
+      );
+    }
+
+    const currentChapterIndex = chapters.findIndex(
+      (chapter) => chapter.id === currentChapterId,
+    );
+
+    const totalChapters = chapters.length;
+
+    const progressPercentage = progressData.isCompleted
+      ? 100
+      : Math.floor((currentChapterIndex / totalChapters) * 100);
+
+    const readingStatus = progressData.isCompleted
+      ? "Completed"
+      : progressPercentage === 0
+        ? "NotStarted"
+        : "InProgress";
+
     const progress = await prisma.readingProgress.upsert({
       where: {
         userId_bookId: {
@@ -382,17 +439,19 @@ const readingProgress = async (userId, bookId, progressData) => {
         },
       },
       update: {
-        currentPage,
-        readingStatus,
+        currentChapterId,
+        scrollPosition,
         progressPercentage,
+        readingStatus,
         lastReadAt: new Date(),
       },
       create: {
-        currentPage,
-        readingStatus,
+        userId,
+        bookId,
+        currentChapterId,
+        scrollPosition,
         progressPercentage,
-        userId: userId,
-        bookId: bookId,
+        readingStatus,
         lastReadAt: new Date(),
       },
     });
@@ -428,6 +487,94 @@ const getReadingProgress = async (userId) => {
   }
 };
 
+const getPurchaseBookContent = async (userId, bookId) => {
+  try {
+    const book = await prisma.book.findFirst({
+      where: {
+        id: bookId,
+        isPublished: true,
+        isActive: true,
+        publishType: "ONLINE",
+      },
+      select: {
+        id: true,
+        title: true,
+        content: true,
+        pages: true,
+        coverImg: true,
+        thumbnailImg: true,
+        author: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    });
+
+    if (!book) {
+      return response(404, false, "Book not found", null, null);
+    }
+
+    const purchase = await prisma.purchaseOrder.findFirst({
+      where: {
+        userId,
+        bookId,
+      },
+    });
+
+    if (!purchase) {
+      return response(
+        403,
+        false,
+        "You have not purchased this book",
+        null,
+        null,
+      );
+    }
+
+    let chapters;
+
+    try {
+      chapters = JSON.parse(book.content);
+    } catch (error) {
+      return response(
+        500,
+        false,
+        "Book content has an invalid format",
+        null,
+        error,
+      );
+    }
+    if (!Array.isArray(chapters)) {
+      return response(
+        500,
+        false,
+        "Book content has an invalid chapter structure",
+        null,
+        null,
+      );
+    }
+
+    return response(
+      200,
+      true,
+      "Book content retrieved successfully",
+      {
+        book: {
+          ...book,
+          content: chapters,
+        },
+      },
+      null,
+    );
+  } catch (error) {
+    console.error("Error retrieving purchased book:", error);
+
+    return response(500, false, "Error in Book retrieval", null, error.message);
+  }
+};
+
 export {
   createBook,
   updateBook,
@@ -439,4 +586,5 @@ export {
   addReview,
   readingProgress,
   getReadingProgress,
+  getPurchaseBookContent,
 };

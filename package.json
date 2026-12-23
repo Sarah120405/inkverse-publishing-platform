@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "start": "nodemon index.js"
+    "start": "nodemon index.js",
+    "preview": "vite preview"
   },
   "keywords": [],
   "author": "",

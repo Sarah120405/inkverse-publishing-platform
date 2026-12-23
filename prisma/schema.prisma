@@ -226,8 +226,12 @@ model ReadingProgress {
   book                Book           @relation(fields: [bookId], references: [id], onDelete: Cascade)
   userId              String
   user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  progressPercentage  Float            @default(0)
+  progressPercentage  Float          @default(0)
   currentPage         Int            @default(1)
+
+  currentChapterId    String?
+  scrollPosition      Float          @default(0)
+  
   createdAt           DateTime       @default(now())
   readingStatus       ReadingStatus  @default(NotStarted)
   lastReadAt          DateTime?

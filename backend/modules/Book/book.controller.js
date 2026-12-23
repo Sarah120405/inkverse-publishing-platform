@@ -9,6 +9,7 @@ import {
   addReview,
   getReadingProgress,
   readingProgress,
+  getPurchaseBookContent,
 } from "./book.service.js";
 import {
   bookSchema,
@@ -153,6 +154,11 @@ const getReadingProgressController = async (req, res) => {
   res.status(readingProgress.status).json(readingProgress);
 };
 
+const getPurchaseBookContentController = async (req, res) => {
+  const book = await getPurchaseBookContent(req.user.id, req.params.bookId);
+
+  res.status(book.status).json(book);
+};
 export {
   createBookController,
   updateBookController,
@@ -164,4 +170,5 @@ export {
   readingProgressController,
   getReadingProgressController,
   getPublishedBookByIdController,
+  getPurchaseBookContentController,
 };

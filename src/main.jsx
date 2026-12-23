@@ -5,10 +5,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const queryClient = new QueryClient();
 import { AuthProvider } from "./context/AuthContext";
 import { BrowserRouter } from "react-router-dom";
-import registerServiceWorker from "./utils/registerServiceWorker";
+import { registerServiceWorkers } from "./utils/registerServiceWorker.js";
 
-registerServiceWorker();
-
+registerServiceWorkers();
 ReactDOM.createRoot(document.getElementById("root")).render(
   <QueryClientProvider client={queryClient}>
     <BrowserRouter>

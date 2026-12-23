@@ -238,8 +238,32 @@ async function main() {
       category: "Fantasy",
       description:
         "A magical tale of secrets hidden deep within an ancient, living forest.",
-      content:
-        "Chapter 1: The green canopy whispered stories older than time...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1: The Whispering Path",
+          content:
+            "The green canopy whispered stories older than time. Mara stood beneath the eldest oak and listened, but the forest had never spoken to anyone in her village before.\n\nAt the edge of the clearing, silver leaves moved without wind. They formed a narrow path through the undergrowth, and somewhere beyond the moss-covered stones, a bell rang once.",
+        },
+        {
+          id: "ch-2",
+          title: "Chapter 2: The Keeper's Mark",
+          content:
+            "Mara followed the silver leaves until dawn found her beside a ruined shrine. A round doorway stood open in the trunk of the ancient tree, guarded by a sleeping shape woven from roots.\n\nWhen Mara touched the stone above the doorway, a ring of pale light appeared around her wrist. The roots stirred. The guardian had awakened.",
+        },
+        {
+          id: "ch-3",
+          title: "Chapter 3: Beneath the Roots",
+          content:
+            "The passage descended through earth that glowed like amber. Carved on the walls were the names of every traveler who had entered the forest: explorers, kings, and finally Mara's grandmother.\n\nAt the lowest chamber, she found a map etched into a crystal bowl. The map showed her village surrounded by a spreading darkness—and a seventh road leading beyond the forest.",
+        },
+        {
+          id: "ch-4",
+          title: "Chapter 4: The Living Heart",
+          content:
+            "The forest's heart was no larger than a candle flame. It floated above a basin of rainwater, flickering as Mara approached.\n\nA voice from the roots said that the heart had been poisoned by an ancient iron crown hidden beneath the village. Mara understood then why the trees had called her. She was not meant to save the forest alone; she was meant to remember who had betrayed it.",
+        },
+      ]),
       publishType: "ONLINE",
       isPublished: true,
       isActive: true,
@@ -261,8 +285,32 @@ async function main() {
       category: "Historical Fiction",
       description:
         "A sweeping saga of families torn apart by conflict, rebuilding their lives.",
-      content:
-        "Chapter 1: The rain fell like iron filings on the cold cobbles...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1: The Rain",
+          content:
+            "The rain fell like iron filings on the cold cobbles. Elise pulled her mother's letter closer to her coat and crossed the square before the church bells could begin.\n\nEvery window along the street was dark except one. That was the room where Daniel had lived forty years ago, and the place from which the letter had been posted.",
+        },
+        {
+          id: "ch-2",
+          title: "Chapter 2: A Name in the Ledger",
+          content:
+            "Inside the stationer's shop, the owner remembered the family name. He opened a leather ledger swollen with damp and pointed to a final entry made before the village was evacuated.\n\nDaniel Mercer had left behind a parcel addressed to a woman named Clara. Elise stared at the handwriting. The letter in her pocket was signed by the same hand.",
+        },
+        {
+          id: "ch-3",
+          title: "Chapter 3: The Empty Platform",
+          content:
+            "The train station stood abandoned beyond the river. Elise found Daniel waiting beneath the clock, wearing the coat he had owned as a young man.\n\nHe said he had received no letter. He had spent forty years believing Clara never answered his last note. Elise held out the envelope and watched him turn pale.",
+        },
+        {
+          id: "ch-4",
+          title: "Chapter 4: What the Letter Kept",
+          content:
+            "The letter contained a confession, a promise, and a date. Clara had written it on the night before her family fled the city, too afraid to send it while soldiers filled the streets.\n\nAs dawn broke over the square, Daniel read every line twice. Decades of silence had become a narrow bridge between them, and at last they began to cross it.",
+        },
+      ]),
       publishType: "OFFLINE",
       isPublished: true,
       isActive: true,
@@ -284,7 +332,32 @@ async function main() {
       category: "Sci-Fi",
       description:
         "An epic space odyssey exploring the edge of human contact with foreign relics.",
-      content: "Chapter 1: The sub-space scanner pulsed every six seconds...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1: Signal Lost",
+          content:
+            "The sub-space scanner pulsed every six seconds. Commander Ilyan watched the blue lights move across the display, counting the rhythms as his crew prepared for orbit.\n\nA seventh pulse appeared where no star should have been. It lasted for less than a heartbeat, but the final image on the screen was unmistakable: a doorway carved from darkness.",
+        },
+        {
+          id: "ch-2",
+          title: "Chapter 2: The Relic",
+          content:
+            "The artifact hung in the vacuum between worlds, larger than the ship and perfectly silent. Engineering tried to classify it, but its surface reflected instruments instead of starlight.\n\nA voice entered Ilyan's thoughts. It asked for the year, the names of their dead, and whether humanity still dreamed of returning home.",
+        },
+        {
+          id: "ch-3",
+          title: "Chapter 3: First Contact",
+          content:
+            "The meeting room filled with impossible symbols. Each appeared as a memory from the crew: a childhood road, a first kiss, the moment of leaving Earth.\n\nDoctor Vale explained that the relic was not communicating through language. It was rebuilding a shared mind from the experiences of everyone aboard.",
+        },
+        {
+          id: "ch-4",
+          title: "Chapter 4: The Choice",
+          content:
+            "The doorway opened. Beyond it was a galaxy with no suns, only lines of energy flowing between abandoned worlds.\n\nIlyan could guide the crew home or follow the signal to its origin. The relic gave them ten minutes to decide, while the scanner continued to count in perfect, measured pulses.",
+        },
+      ]),
       publishType: "ONLINE",
       isPublished: true,
       isActive: true,
@@ -306,7 +379,32 @@ async function main() {
       category: "Romance",
       description:
         "A forgotten letter in an old attic restarts a romance forty years later.",
-      content: "Draft manuscript copy...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1: Letters in the Attic",
+          content:
+            "The attic smelled of cedar, dust, and rain. Sophie found the letter beneath a pile of wedding photographs, sealed in blue wax and addressed to a name she had never heard.\n\nThe date was forty years earlier. The handwriting belonged to her grandmother, but the final line was signed by a man who had disappeared from every family story.",
+        },
+        {
+          id: "ch-2",
+          title: "Chapter 2: The Garden House",
+          content:
+            "Sophie took the letter to the old garden house at the end of the lane. Its windows were boarded, yet fresh footprints crossed the snow toward the porch.\n\nInside, she found the return address hidden on the envelope's flap. It led to a small town across the country and the only person who might explain why the letter had never been opened.",
+        },
+        {
+          id: "ch-3",
+          title: "Chapter 3: A Voice on the Telephone",
+          content:
+            "The man who answered was old enough to have known her grandmother. When Sophie read the first line, he went silent.\n\nHe admitted that he had kept the letter for decades, believing the truth would destroy two families. Now it was too late to protect anyone, and he asked Sophie to meet him before sunset.",
+        },
+        {
+          id: "ch-4",
+          title: "Chapter 4: The Last Promise",
+          content:
+            "At the edge of the town, Sophie found him beside a station clock. He carried a second envelope and a photograph of two young people standing beneath a summer sky.\n\nThe photograph was of her grandmother and the missing man. The letter in his hands had waited longer than either of them, but Sophie finally understood why love could survive an unfinished life.",
+        },
+      ]),
       publishType: "OFFLINE",
       isPublished: false,
       isActive: true,
@@ -328,8 +426,32 @@ async function main() {
       category: "Romance",
       description:
         "A hilarious and clever modern retelling of relationships in the internet age.",
-      content:
-        "Chapter 1: It is a truth universally acknowledged, that a single programmer in possession of a good fortune, must be in want of a Wi-Fi connection...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1: The Unfortunate Router",
+          content:
+            "It is a truth universally acknowledged, that a single programmer in possession of a good fortune, must be in want of a Wi-Fi connection.\n\nWhen the Bennett residence lost its internet during the annual developer conference, Elizabeth turned to the neighborhood chat. Within minutes, Mr. Darcy had posted a message about the incompetence of every service provider in the county.",
+        },
+        {
+          id: "ch-2",
+          title: "Chapter 2: Status Updates",
+          content:
+            "Elizabeth arrived at the conference with a laptop, a backup connection, and a carefully rehearsed dislike for Mr. Darcy.\n\nHis latest app had become the talk of the industry, yet he remained the most difficult person in the room. Their first argument began over code style and ended with both of them furious about a button placement.",
+        },
+        {
+          id: "ch-3",
+          title: "Chapter 3: The Viral Post",
+          content:
+            "By morning, Darcy's private comments about Elizabeth's startup had leaked to a public forum.\n\nElizabeth responded by publishing a detailed account of her work, her mistakes, and the improvements she planned to make. The internet did not give her justice, but it gave her a thousand new customers.",
+        },
+        {
+          id: "ch-4",
+          title: "Chapter 4: Pull Request",
+          content:
+            "Darcy arrived at Elizabeth's office without notice. He had rewritten the flawed application, corrected its security problems, and prepared a pull request with every change explained.\n\nElizabeth accepted the code but refused to forgive him until he apologized in plain language. His reply arrived in person, and for once the two of them left the comments closed.",
+        },
+      ]),
       publishType: "ONLINE",
       isPublished: true,
       isActive: true,
@@ -350,8 +472,14 @@ async function main() {
       title: "Sense & Cybersecurity",
       category: "Mystery",
       description: "A cybersecurity expert solves mysteries in the dark web.",
-      content:
-        "Chapter 1: The firewall logs were clean, but she knew something was deeply wrong...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1",
+          content:
+            "The firewall logs were clean, but she knew something was deeply wrong...",
+        },
+      ]),
       publishType: "OFFLINE",
       isPublished: true,
       isActive: false, // Inactive Published Book
@@ -373,7 +501,13 @@ async function main() {
       category: "Drama",
       description:
         "An emotional drama of developers struggling to keep their platform alive.",
-      content: "Draft manuscript copy...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1",
+          content: "Draft manuscript copy...",
+        },
+      ]),
       publishType: "ONLINE",
       isPublished: false,
       isActive: true, // Active Draft
@@ -394,8 +528,14 @@ async function main() {
       category: "Thriller",
       description:
         "A detective uncovers secrets hidden in a corrupted government database.",
-      content:
-        "Chapter 1: The query took exactly 42 seconds, returning files that should have been deleted...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1",
+          content:
+            "The query took exactly 42 seconds, returning files that should have been deleted...",
+        },
+      ]),
       publishType: "ONLINE",
       isPublished: true,
       isActive: true,
@@ -418,8 +558,14 @@ async function main() {
       category: "Mystery",
       description:
         "A dense mystery detailing an endless, unresolved lawsuit over a software patent.",
-      content:
-        "Chapter 1: Fog everywhere. Fog up the river, fog down the river, fog in the build system...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1",
+          content:
+            "Fog everywhere. Fog up the river, fog down the river, fog in the build system...",
+        },
+      ]),
       publishType: "OFFLINE",
       isPublished: true,
       isActive: true,
@@ -441,8 +587,14 @@ async function main() {
       category: "Drama",
       description:
         "A young tester learns that success in software is rarely about what you expect.",
-      content:
-        "Chapter 1: My father’s family name being Pirrip, and my Christian name Philip, my infant tongue could make of both names nothing longer than Pip...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1",
+          content:
+            "My father’s family name being Pirrip, and my Christian name Philip, my infant tongue could make of both names nothing longer than Pip...",
+        },
+      ]),
       publishType: "ONLINE",
       isPublished: true,
       isActive: true,
@@ -464,7 +616,13 @@ async function main() {
       category: "Sci-Fi",
       description:
         "It was the best of platforms, it was the worst of platforms.",
-      content: "Draft manuscript copy...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1",
+          content: "Draft manuscript copy...",
+        },
+      ]),
       publishType: "ONLINE",
       isPublished: false,
       isActive: false, // Inactive Draft
@@ -485,7 +643,13 @@ async function main() {
       category: "Adventure",
       description:
         "An orphan developer navigates the streets of London, asking for more memory.",
-      content: "Draft manuscript copy...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1",
+          content: "Draft manuscript copy...",
+        },
+      ]),
       publishType: "OFFLINE",
       isPublished: false,
       isActive: true, // Active Draft
@@ -507,8 +671,14 @@ async function main() {
       category: "Adventure",
       description:
         "An aging programmer goes 84 days without a successful compilation, fighting to hook a massive API integration.",
-      content:
-        "Chapter 1: He was an old man who fished alone in a skiff in the Gulf Stream of modern frameworks, and he had gone eighty-four days now without taking an API call...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1",
+          content:
+            "He was an old man who fished alone in a skiff in the Gulf Stream of modern frameworks, and he had gone eighty-four days now without taking an API call...",
+        },
+      ]),
       publishType: "ONLINE",
       isPublished: true,
       isActive: true,
@@ -530,8 +700,14 @@ async function main() {
       category: "Thriller",
       description:
         "An intense love story during a war against legacy codebases and production crashes.",
-      content:
-        "Chapter 1: In the late summer of that year we lived in a house in a village that looked across the river and the plain to the mountains of deployment pipelines...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1",
+          content:
+            "In the late summer of that year we lived in a house in a village that looked across the river and the plain to the mountains of deployment pipelines...",
+        },
+      ]),
       publishType: "OFFLINE",
       isPublished: true,
       isActive: true,
@@ -553,8 +729,14 @@ async function main() {
       category: "Cyberpunk",
       description:
         "A heavy story about the loss of server node connectivity and the networks that unite us.",
-      content:
-        "Chapter 1: No node is an island, entire of itself; every network is a piece of the continent, a part of the main...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1",
+          content:
+            "No node is an island, entire of itself; every network is a piece of the continent, a part of the main...",
+        },
+      ]),
       publishType: "ONLINE",
       isPublished: true,
       isActive: false, // Inactive Published Book
@@ -576,7 +758,13 @@ async function main() {
       category: "Drama",
       description:
         "A group of expatriate developers travels to a coding festival in Spain.",
-      content: "Draft manuscript copy...",
+      content: JSON.stringify([
+        {
+          id: "ch-1",
+          title: "Chapter 1",
+          content: "Draft manuscript copy...",
+        },
+      ]),
       publishType: "OFFLINE",
       isPublished: false,
       isActive: true, // Active Draft
@@ -893,6 +1081,8 @@ async function main() {
       bookId: book1.id,
       currentPage: 68,
       progressPercentage: 45.3,
+      currentChapterId: "ch-2",
+      scrollPosition: 0,
       readingStatus: "InProgress",
       lastReadAt: new Date(Date.now() - 30 * 60 * 1000),
     },
@@ -901,6 +1091,8 @@ async function main() {
       bookId: book3.id,
       currentPage: 280,
       progressPercentage: 100.0,
+      currentChapterId: "ch-4",
+      scrollPosition: 0,
       readingStatus: "Completed",
       lastReadAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
     },
@@ -909,14 +1101,18 @@ async function main() {
       bookId: book5.id,
       currentPage: 22,
       progressPercentage: 10.0,
+      currentChapterId: "ch-1",
+      scrollPosition: 0,
       readingStatus: "InProgress",
       lastReadAt: new Date(Date.now() - 5 * 60 * 1000),
     },
     {
       userId: reader1.id,
       bookId: book13.id,
-      currentPage: 0,
+      currentPage: 1,
       progressPercentage: 0.0,
+      currentChapterId: null,
+      scrollPosition: 0,
       readingStatus: "NotStarted",
       lastReadAt: null,
     },
@@ -927,6 +1123,8 @@ async function main() {
       bookId: book3.id,
       currentPage: 140,
       progressPercentage: 50.0,
+      currentChapterId: "ch-3",
+      scrollPosition: 0,
       readingStatus: "InProgress",
       lastReadAt: new Date(Date.now() - 12 * 60 * 60 * 1000),
     },
@@ -935,6 +1133,8 @@ async function main() {
       bookId: book5.id,
       currentPage: 220,
       progressPercentage: 100.0,
+      currentChapterId: "ch-4",
+      scrollPosition: 0,
       readingStatus: "Completed",
       lastReadAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
     },
@@ -943,6 +1143,8 @@ async function main() {
       bookId: book10.id,
       currentPage: 70,
       progressPercentage: 20.0,
+      currentChapterId: "ch-1",
+      scrollPosition: 0,
       readingStatus: "InProgress",
       lastReadAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
     },
@@ -953,6 +1155,8 @@ async function main() {
       bookId: book1.id,
       currentPage: 150,
       progressPercentage: 100.0,
+      currentChapterId: "ch-4",
+      scrollPosition: 0,
       readingStatus: "Completed",
       lastReadAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
     },
@@ -961,6 +1165,8 @@ async function main() {
       bookId: book8.id,
       currentPage: 130,
       progressPercentage: 50.0,
+      currentChapterId: "ch-1",
+      scrollPosition: 0,
       readingStatus: "InProgress",
       lastReadAt: new Date(Date.now() - 4 * 60 * 60 * 1000),
     },
@@ -971,6 +1177,8 @@ async function main() {
       bookId: book13.id,
       currentPage: 80,
       progressPercentage: 84.2,
+      currentChapterId: "ch-1",
+      scrollPosition: 0,
       readingStatus: "InProgress",
       lastReadAt: new Date(Date.now() - 15 * 60 * 1000),
     },
@@ -979,6 +1187,8 @@ async function main() {
       bookId: book10.id,
       currentPage: 350,
       progressPercentage: 100.0,
+      currentChapterId: "ch-1",
+      scrollPosition: 0,
       readingStatus: "Completed",
       lastReadAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
     },

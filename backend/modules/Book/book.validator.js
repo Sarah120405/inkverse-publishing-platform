@@ -57,10 +57,10 @@ const reviewSchema = Joi.object({
 });
 
 const readingProgressSchema = Joi.object({
-  currentPage: Joi.number().integer().min(0).required(),
-})
-  .required()
-  .min(1);
+  currentChapterId: Joi.string().trim().required(),
+  scrollPosition: Joi.number().min(0).required(),
+  isCompleted: Joi.boolean().optional(),
+});
 
 export {
   bookSchema,
