@@ -10,7 +10,7 @@ import {
   FaFeatherAlt,
   FaPen,
 } from "react-icons/fa";
-import { Logo } from "../../CommonComponents/logo";
+import Logo from "../../CommonComponents/logo";
 
 function Sidebar({ role, handleLogout, openSidebar, setOpenSidebar }) {
   /* const navigate = useNavigate(); */

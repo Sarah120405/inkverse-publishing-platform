@@ -174,18 +174,8 @@ function Cart() {
     return totalPrice;
   };
 
-  const testNotification = async () => {
-    const granted = await requestNotificationPermission();
-
-    if (granted) {
-      showNotification("Inkverse", {
-        body: "your notification system is working!",
-      });
-    }
-  };
   return (
     <div className="flex flex-col items-center justify-center gap-6">
-      <button onClick={testNotification}>Test</button>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full">
         <div className="lg:col-span-8  bg-bg-secondary border border-border/40 p-4 rounded-md">
           {/* Cart Items Display */}

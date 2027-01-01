@@ -3,7 +3,7 @@ import { FaTimes, FaBookOpen, FaArrowLeft } from "react-icons/fa";
 import api from "../utils/api";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { Logo } from "../CommonComponents/logo";
+import Logo from "../CommonComponents/logo";
 import {
   createPushSubscription,
   getPushRegistration,

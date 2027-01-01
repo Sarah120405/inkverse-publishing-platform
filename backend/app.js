@@ -9,6 +9,7 @@ import { connectRabbitMQ } from "./config/rabbitmq.config.js";
 import startNotificationWorker from "./jobs/notificationWorker.job.js";
 import { consumeMessages } from "./messaging/rabbitmq.consumer.js";
 import { drainOutbox } from "./events/outbox/outbox.dispatcher.js";
+import cspReportRoute from "./middleware/cs-report-violation.js";
 dotenv.config();
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error("STRIPE_SECRET_KEY is missing");
@@ -20,12 +21,22 @@ await consumeMessages(channel, "inkverse.test.queue");
 
 console.log("Stripe configuration loaded");
 const app = express();
+app.use("/api/csp-report", (req, res, next) => {
+  console.log(
+    "report request:",
+    req.method,
+    req.headers["content-type"],
+    req.headers["content-length"],
+  );
+  next();
+});
 app.use(cors());
 app.post(
   "/api/webhooks/stripe",
   express.raw({ type: "application/json" }),
   stripeWebhookController,
 );
+app.use(cspReportRoute);
 
 app.use(express.json());
 app.use("/api", index_api);
